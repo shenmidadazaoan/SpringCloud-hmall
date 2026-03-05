@@ -1,5 +1,6 @@
 package com.hmall.trade.listener;
 
+import com.hmall.trade.domain.po.Order;
 import com.hmall.trade.service.IOrderService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.rabbit.annotation.Exchange;
@@ -19,6 +20,12 @@ public class PayStatusListener {
             key = "pay.success"
     ))
     public void listenPaySuccess(Long orderId){
+        // 1、查询订单
+        Order byId = orderService.getById(orderId);
+        // 2、判断订单是否未支付
+        if(byId==null || byId.getStatus()!=1){
+            return;
+        }
         orderService.markOrderPaySuccess(orderId);
     }
 }
